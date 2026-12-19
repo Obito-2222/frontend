@@ -27,34 +27,30 @@ function currentContext() {
       ledger: 1,
     },
     quoteIntent: ExitIntent = {
+      schema: 1,
       owner,
       recipient: owner,
       network_id: bundle.profile.network_id,
       guard: bundle.guard,
       profile_hash: bundle.profileHash,
+      intent_id: "0".repeat(64),
       shares: "10",
       min_withdraw: [],
       min_swap: [],
       min_receive: "0",
+      valid_before_time: String(now / 1000 + 3_600),
+      valid_before_ledger: 2_000,
       migration: {
         convert_inputs: [],
         min_deposit: [],
         min_destination_shares: "4",
       },
-    } as ExitIntent,
+    },
     quoteDraft: ExitDraft = {
       intent: quoteIntent,
       revision: 1,
       environment: bundle.environment,
       epoch: bundle.epoch,
-    },
-    quote: MigrationQuote = {
-      draft: quoteDraft,
-      settlementRaw: "0",
-      destinationSharesRaw: "6",
-      depositedRaw: [],
-      refundAssets: [],
-      refundsRaw: [],
     },
     review: Review = {
       draft: {
@@ -69,7 +65,16 @@ function currentContext() {
       },
       profileHash: bundle.profileHash,
       preparedTime: String(now / 1000),
-    } as Review;
+    } as Review,
+    quote: MigrationQuote = {
+      draft: quoteDraft,
+      review,
+      settlementRaw: "0",
+      destinationSharesRaw: "6",
+      depositedRaw: [],
+      refundAssets: [],
+      refundsRaw: [],
+    };
 
   return {
     review,

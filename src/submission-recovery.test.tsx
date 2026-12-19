@@ -134,4 +134,34 @@ describe("SubmissionRecovery retry-in-progress state (#100)", () => {
     ).toBe("unconfirmed");
     expect(host.querySelector("code")?.textContent).toBe(PUBLIC_HASH);
   });
+
+  it("shows only the public hash and no resend control when the signed bytes are gone", async () => {
+    const walletSign = vi.fn();
+
+    await act(async () => {
+      root.render(
+        createElement(SubmissionRecovery, {
+          hash: PUBLIC_HASH,
+          saved: true,
+        }),
+      );
+    });
+
+    expect(host.querySelector("code")?.textContent).toBe(PUBLIC_HASH);
+    expect(
+      host.querySelector("[data-retryable]")?.getAttribute("data-retryable"),
+    ).toBe("false");
+    const retryStatus = host.querySelector("[data-retry-status]")!;
+    expect(retryStatus.getAttribute("data-retry-status")).toBe("unavailable");
+    expect(retryStatus.textContent).toBe(t("receipt.retry_unavailable"));
+    expect(host.textContent).not.toContain(t("receipt.retry_submit"));
+    expect(host.textContent).not.toContain(t("app.storage_continue"));
+    // The only button left is the shared copy control, never a resend control.
+    expect(host.querySelector("button.button")).toBeNull();
+    expect(host.textContent).not.toContain(t("receipt.retry_idle"));
+    expect(
+      host.querySelector("a")?.getAttribute("href"),
+    ).toBe("/receipt/" + PUBLIC_HASH);
+    expect(walletSign).not.toHaveBeenCalled();
+  });
 });

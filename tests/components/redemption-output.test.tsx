@@ -44,7 +44,7 @@ it("explains zero, one, and two conversions for the selected pinned output token
           profile: {
             ...baseBundle.profile,
             settlement: tokens[0]!.address,
-            assets: [{ asset: tokens[0]!.address, weightBps: 10000 }],
+            assets: [{ asset: tokens[0]!.address, pair: null }],
           },
         },
       }),
@@ -64,8 +64,8 @@ it("explains zero, one, and two conversions for the selected pinned output token
             ...baseBundle.profile,
             settlement: tokens[0]!.address,
             assets: [
-              { asset: tokens[0]!.address, weightBps: 5000 },
-              { asset: tokens[1]!.address, weightBps: 5000 },
+              { asset: tokens[0]!.address, pair: null },
+              { asset: tokens[1]!.address, pair: null },
             ],
           },
         },
@@ -87,8 +87,8 @@ it("explains zero, one, and two conversions for the selected pinned output token
             ...baseBundle.profile,
             settlement: tokens[0]!.address,
             assets: [
-              { asset: tokens[1]!.address, weightBps: 5000 },
-              { asset: tokens[2]!.address, weightBps: 5000 },
+              { asset: tokens[1]!.address, pair: null },
+              { asset: tokens[2]!.address, pair: null },
             ],
           },
         },
@@ -116,8 +116,8 @@ it("lists underlying assets in contract order and identifies the settlement asse
             ...baseBundle.profile,
             settlement: tokens[0]!.address,
             assets: [
-              { asset: tokens[1]!.address, weightBps: 4000 },
-              { asset: tokens[0]!.address, weightBps: 6000 },
+              { asset: tokens[1]!.address, pair: null },
+              { asset: tokens[0]!.address, pair: null },
             ],
           },
         },
