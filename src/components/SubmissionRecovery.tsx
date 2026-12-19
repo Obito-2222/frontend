@@ -8,18 +8,22 @@ export function SubmissionRecovery({
 }: {
   hash: string;
   saved: boolean;
-  retry: () => Promise<void>;
+  retry?: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false),
     inFlight = useRef(false);
+  // A retry is only offered while this tab holds the signed transaction. Without
+  // those bytes the panel falls back to the public hash and offers no action that
+  // could start a new wallet approval.
+  const retryable = typeof retry === "function";
   useEffect(() => {
     inFlight.current = false;
     setBusy(false);
     setFailed(false);
-  }, [hash]);
+  }, [hash, retryable]);
   async function handleRetry() {
-    if (inFlight.current) return;
+    if (inFlight.current || !retry) return;
     inFlight.current = true;
     setBusy(true);
     setFailed(false);
@@ -33,7 +37,11 @@ export function SubmissionRecovery({
     }
   }
   return (
-    <section className="notice storage-recovery" aria-live="polite">
+    <section
+      className="notice storage-recovery"
+      aria-live="polite"
+      data-retryable={retryable ? "true" : "false"}
+    >
       <p>
         {t(saved ? "receipt.submission_unknown" : "app.storage_before_send")}
       </p>
@@ -49,12 +57,20 @@ export function SubmissionRecovery({
           <dt>{t("receipt.retry_status")}</dt>
           <dd
             data-retry-status={
-              busy ? "in_progress" : failed ? "failed" : "idle"
+              !retryable
+                ? "unavailable"
+                : busy
+                  ? "in_progress"
+                  : failed
+                    ? "failed"
+                    : "idle"
             }
             role={failed ? "alert" : "status"}
             aria-live={failed ? "assertive" : "polite"}
           >
-            {busy ? (
+            {!retryable ? (
+              t("receipt.retry_unavailable")
+            ) : busy ? (
               <Busy label={t("receipt.retry_in_progress")} />
             ) : failed ? (
               t("receipt.retry_failed")
@@ -68,19 +84,21 @@ export function SubmissionRecovery({
       <a href={"/receipt/" + hash} target="_blank" rel="noreferrer">
         {t("pending.recovery_link")}
       </a>
-      <button
-        type="button"
-        className="button"
-        disabled={busy}
-        aria-busy={busy}
-        onClick={() => void handleRetry()}
-      >
-        {busy ? (
-          <Busy label={t("receipt.retry_in_progress")} />
-        ) : (
-          t(saved ? "receipt.retry_submit" : "app.storage_continue")
-        )}
-      </button>
+      {retryable && (
+        <button
+          type="button"
+          className="button"
+          disabled={busy}
+          aria-busy={busy}
+          onClick={() => void handleRetry()}
+        >
+          {busy ? (
+            <Busy label={t("receipt.retry_in_progress")} />
+          ) : (
+            t(saved ? "receipt.retry_submit" : "app.storage_continue")
+          )}
+        </button>
+      )}
     </section>
   );
 }
